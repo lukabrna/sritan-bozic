@@ -27,18 +27,20 @@ const WHITE=[244,248,251,254,255,231], PINK=[125,162,168,205,211,218,225],
  YELLOW=[136,178,214,220,226,229], ORANGE=[130,166,202,208,214,216],
  GOLD=[94,136,178,214,220], DARK=[52,58,94,130,136],
  GREENS=[22,28,28,34,35,71,77,114], PAPER=[101,144,187,223,230,231],
- RIBBON=[88,125,161,197,204,211], HEART_COLORS=[54], HYACINTH=[54,55,93,99,135,141,177],
+ RIBBON=[88,125,161,197,204,211], HEART_COLORS=[54], ZUMBUL=[54,55,93,99,135,141,177],
  MSG_COLORS=[161,168,205,211,218,225,218,211,205,168];
 const SHADE=".:-=+*%@", PETAL="+*#%";
 const DISC=[[WHITE,ORANGE,13],[PINK,GOLD,8],[RED,DARK,6],[PURPLE,GOLD,7],[YELLOW,DARK,12],[ORANGE,DARK,9]];
-const TULIPS=[RED,PINK,YELLOW], L0=[-.45,.6,.66], Lmag=Math.hypot(...L0), LIGHT=L0.map(v=>v/Lmag);
+const TULIPANI=[RED,PINK,YELLOW], L0=[-.45,.6,.66], Lmag=Math.hypot(...L0), LIGHT=L0.map(v=>v/Lmag);
 const rndGen = seed => { let s=seed>>>0; return () => { s=(s*1664525+1013904223)>>>0; return s/4294967296; }; };
 const rand=(r,a,b)=>a+r()*(b-a), add=(p,d,k)=>p.map((v,i)=>v+d[i]*k);
 const norm=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m)};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const pts=[], flowers=[], babies=[], sparkles=[];
-function addHyacinth(pos){
- flowers.push({p:pos,kind:"hyacinth",R:.1});
+const pts=[], cvitovi=[], babies=[], sparkles=[];
+
+
+function addZumbul(pos){
+ cvitovi.push({p:pos,kind:"zumbul",R:.1});
 }
 function buildScene(){
  const rnd=rndGen(21), neck=[0,-.12,0], C=[0,.12,0], D=.64, N=10, golden=Math.PI*(3-Math.sqrt(5)), heads=[];
@@ -47,14 +49,16 @@ function buildScene(){
   const d=[Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)];
   const pos=add(C,d,D*rand(rnd,.92,1.05)); if(i===0)pos[1]+=.16;heads.push([pos,norm(d)]);
  }
+
  let discI=0;
  heads.forEach(([pos,axis],idx)=>{
   const base=add(pos,axis,-.03);
   for(let j=0;j<70;j++){const t=j/69,p=base.map((v,k)=>v+(neck[k]-v)*t);pts.push({p,n:[axis[0],0,axis[2]],pal:GREENS,tone:-.15,two:true});}
-  if(idx===0){discI++;addHyacinth(pos);}
-  else if(idx===3||idx===8){const nT=idx===3?0:1;flowers.push({p:pos,kind:"tulip",pal:TULIPS[nT],cpal:null,n:0,R:.11,seed:rand(rnd,0,6.28)});}
-  else {const [pal,cpal,n]=DISC[discI++%DISC.length];flowers.push({p:pos,kind:"disc",pal,cpal,n,R:rand(rnd,.12,.14),seed:rand(rnd,0,6.28)});}
+  if(idx===0){discI++;addZumbul(pos);}
+  else if(idx===3||idx===8){const nT=idx===3?0:1;cvitovi.push({p:pos,kind:"tulipan",pal:TULIPANI[nT],cpal:null,n:0,R:.11,seed:rand(rnd,0,6.28)});}
+  else {const [pal,cpal,n]=DISC[discI++%DISC.length];cvitovi.push({p:pos,kind:"disc",pal,cpal,n,R:rand(rnd,.12,.14),seed:rand(rnd,0,6.28)});}
  });
+
  for(let i=0;i<8;i++){
   const a=(i+.4)/8*2*Math.PI,c=Math.cos(a),s=Math.sin(a),base=[.26*c,.30,.26*s],d=norm([c,.15,s]),side=[-s,0,c],n=norm(cross(side,d)),L=.30,W=.07;
   for(let ti=0;ti<32;ti++){const t=ti/31;for(let wi=-5;wi<=5;wi++){
@@ -65,15 +69,18 @@ function buildScene(){
    pts.push({p,n,pal:GREENS,tone:wi===0?-.25:0,two:true});
   }}
  }
+
  const y0=-.20,y1=.30,r0=.06,r1=.36,k=(r1-r0)/(y1-y0),rings=50;
  for(let i=0;i<rings;i++){const t=i/(rings-1),r=r0+(r1-r0)*t,count=Math.max(8,Math.floor(170*r));
   for(let j=0;j<count;j++){const ph=(j+rnd())/count*2*Math.PI,c=Math.cos(ph),s=Math.sin(ph);let y=y0+(y1-y0)*t;if(t>.9)y+=.03*Math.sin(9*ph);
    pts.push({p:[r*c,y,r*s],n:norm([c,-k,s]),pal:PAPER,tone:.3*(Math.abs(Math.sin(5*ph))-.6),two:false});
   }
  }
+
  for(let i=0;i<7;i++){const a=i/7*2*Math.PI,sx=.025*Math.cos(a),sz=.025*Math.sin(a);
   for(let j=0;j<40;j++){const t=j/39;pts.push({p:[sx*(1+1.2*t),-.20-.30*t,sz*(1+1.2*t)],n:[Math.cos(a),0,Math.sin(a)],pal:GREENS,tone:-.1,two:true});}
  }
+
  const by=-.12,br=r0+k*(by-y0)+.01;
  for(let j=0;j<90;j++){const ph=j/90*2*Math.PI;for(const dy of [-.012,0,.012])pts.push({p:[br*Math.cos(ph),by+dy,br*Math.sin(ph)],n:[Math.cos(ph),0,Math.sin(ph)],pal:RIBBON,tone:0,two:false});}
  const knot=[0,by,br+.01];
@@ -83,6 +90,7 @@ function buildScene(){
   }
   for(let j=0;j<30;j++){const t=j/29;pts.push({p:[knot[0]+side*.06*t,knot[1]-.15*t,knot[2]+.015],n:[side*.2,0,.98],pal:RIBBON,tone:-.05+.05*Math.sin(t*9),two:true});}
  }
+
  for(const dx of [-.01,0,.01])pts.push({p:[dx,by,knot[2]+.02],n:[0,0,1],pal:RIBBON,tone:.2,two:true,override:"@"});
  for(let i=0;i<90;i++){const a=rand(rnd,0,2*Math.PI),el=rand(rnd,.3,1.4),rr=rand(rnd,.4,.58);babies.push({p:[rr*Math.cos(a)*Math.cos(el),C[1]+rr*Math.sin(el),rr*Math.sin(a)*Math.cos(el)],phase:rand(rnd,0,6.28)});}
  for(let i=0;i<30;i++){const a=rand(rnd,0,2*Math.PI),rr=rand(rnd,.75,.95);sparkles.push({p:[rr*Math.cos(a),rand(rnd,-.3,1),rr*Math.sin(a)],phase:rand(rnd,0,6.28),speed:rand(rnd,1.5,4)});}
@@ -92,6 +100,7 @@ let hearts=[];
 function updateHearts(dt){while(hearts.length<NUM_HEARTS)hearts.push({x:Math.random(),y:1+Math.random(),v:rand(Math.random,.03,.08),phase:rand(Math.random,0,6.28),color:HEART_COLORS[Math.floor(Math.random()*HEART_COLORS.length)]});
  hearts.forEach(h=>{h.y-=h.v*dt;if(h.y<0){h.x=Math.random();h.y=1;h.color=HEART_COLORS[Math.floor(Math.random()*HEART_COLORS.length)];}});
 }
+
 function render(t){
  const dpr=Math.min(devicePixelRatio||1,2), rect=canvas.getBoundingClientRect();
  const w=Math.max(320,rect.width),h=Math.max(300,rect.height);
@@ -104,15 +113,16 @@ function render(t){
  function project(x,y,z){const xr=x*ca-z*sa,zr=x*sa+z*ca,yp=y-PIVOT_Y,yt=yp*ct-zr*st,zt=yp*st+zr*ct,f=CAM_DIST/(CAM_DIST-zt);return [cx+xr*f*sx,cy-yt*f*scale,zt,f];}
  function plot(col,row,z,glyph,color){if(row>=0&&row<viewRows&&col>=0&&col<cols&&z>zbuf[row][col]){zbuf[row][col]=z;chars[row][col]=glyph;colors[row][col]=color;}}
  hearts.forEach(v=>plot(Math.floor((v.x+.015*Math.sin(t*1.2+v.phase))*cols)%cols,Math.floor(v.y*viewRows),-50,"♥",v.color));
+
  for(const q of pts){const [x,y,z]=q.p,[col,row,zt]=project(x,y,z),[nx,ny,nz]=q.n,nxr=nx*ca-nz*sa,nzr=nx*sa+nz*ca,nyt=ny*ct-nzr*st,nzt=ny*st+nzr*ct;
   let dot=nxr*LIGHT[0]+nyt*LIGHT[1]+nzt*LIGHT[2];if(q.two&&dot<0)dot=-dot*.55;
   const b=Math.max(0,Math.min(.999,.25+.75*Math.max(0,dot)+q.tone)),glyph=q.override||SHADE[Math.floor(b*SHADE.length)];
   plot(Math.floor(col),Math.floor(row),zt,glyph,q.pal[Math.floor(b*q.pal.length)]);
  }
- for(const f of flowers){const [fx,fy,zt,fac]=project(...f.p),rx=f.R*fac*sx,ry=f.R*fac*scale,dim=-.4*(1-Math.max(0,Math.min(1,(zt+.6)/1.2))),rot=f.seed+ang*.7;
-  if(f.kind==="hyacinth"){
+
+ for(const f of cvitovi){const [fx,fy,zt,fac]=project(...f.p),rx=f.R*fac*sx,ry=f.R*fac*scale,dim=-.4*(1-Math.max(0,Math.min(1,(zt+.6)/1.2))),rot=f.seed+ang*.7;
+  if(f.kind==="zumbul"){
    const cx0=Math.round(fx), top=Math.max(0,Math.round(fy)-8);
-   // six-petal blossoms built from the same + * # @ characters as the other flowers
    const STAR=["    +    ","+*# * #*+","  *#@#*  ","+*# * #*+","    +    "], turn=Math.floor(ang*3);
    const bloom=(x,y,pal,layer)=>STAR.forEach((line,r)=>{
     const from=line.search(/\S/), to=line.trimEnd().length;
@@ -122,11 +132,12 @@ function render(t){
      plot(cx0+x+c-4,top+y+r-2,zt+.15+layer*.001,ch,ch==="@"?225:pal[shade]);
     }
    });
-   [[0,2],[-3,4],[3,4]].forEach(([x,y],i)=>bloom(x,y,HYACINTH.slice(1),i));
-   [[-6,7],[6,8],[-6,12],[6,13],[-6,17],[6,18]].forEach(([x,y],i)=>bloom(x,y,HYACINTH.slice(0),3+i));
-   [[0,7],[0,11],[0,15],[0,19]].forEach(([x,y],i)=>bloom(x,y,HYACINTH.slice(3),10+i));
+   [[0,2],[-3,4],[3,4]].forEach(([x,y],i)=>bloom(x,y,ZUMBUL.slice(1),i));
+   [[-6,7],[6,8],[-6,12],[6,13],[-6,17],[6,18]].forEach(([x,y],i)=>bloom(x,y,ZUMBUL.slice(0),3+i));
+   [[0,7],[0,11],[0,15],[0,19]].forEach(([x,y],i)=>bloom(x,y,ZUMBUL.slice(3),10+i));
    continue;
   }
+
   for(let row=Math.floor(fy-ry)-1;row<=Math.floor(fy+ry)+1;row++){const dy=(row+.5-fy)/ry;
    for(let col=Math.floor(fx-rx)-1;col<=Math.floor(fx+rx)+1;col++){const dx=(col+.5-fx)/rx;let b;
     if(f.kind==="disc"){const s=Math.hypot(dx,dy);if(s>1)continue;if(s<.3){b=Math.max(0,Math.min(.999,.55-.35*dx-.35*dy+dim));plot(col,row,zt+.06,s<.17?"@":"o",f.cpal[Math.floor(b*f.cpal.length)]);continue;}
@@ -141,12 +152,13 @@ function render(t){
    }
   }
  }
+
  for(const b of babies){const [x,y,z]=b.p,[col,row,zt]=project(x,y,z),star=Math.sin(t*2+b.phase)>.6;plot(Math.floor(col),Math.floor(row),zt+.02,star?"*":"·",star?231:255);}
  for(const s of sparkles){const [x,y,z]=s.p,[col,row,zt]=project(x,y,z),tw=Math.sin(t*s.speed+s.phase);if(tw>.85)plot(Math.floor(col),Math.floor(row),zt,"*",231);else if(tw>.4)plot(Math.floor(col),Math.floor(row),zt,"+",225);else if(tw>0)plot(Math.floor(col),Math.floor(row),zt,"·",218);}
  const mrow=rows-2,start=Math.max(0,Math.floor((BW-MESSAGE.length)/2)),shift=Math.floor(t*6);
  [...MESSAGE].forEach((ch,i)=>{if(start+i<cols){chars[mrow][start+i]=ch;colors[mrow][start+i]=MSG_COLORS[(i+shift)%MSG_COLORS.length];}});
  drawKitty(t);
- // 14 s story: walk in with a rose, set it down, the note pops open
+ // helo kitster animacija krece (14 sekundi)
  function drawKitty(t){
   const T=t%14, R=String.raw, ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
   const walking=T<4, x=Math.round(112+32*ease(T/4)), step=walking?Math.floor(T*5)%2:0, top=31-step;
@@ -169,17 +181,17 @@ function render(t){
   [step?R`  (__/  \______(__)   `:R`  (__)______/  \__)   `].forEach(line=>text(x-11,top+12,line,211));
   const tail=[["    __","   / /","  / / "," / /  ","/_/   "],["  __  ","  \\ \\ ","   ) )","  / / "," /_/  "]][Math.floor(t*2.5)%2];
   tail.forEach((line,r)=>text(x-14,top+8+r,[...line].reverse().join("").replace(/[\/\\]/g,c=>c==="/"?"\\":"/"),205));
-  // the rose: carried, then handed over and laid down on the right
+
   const d=ease((T-4.5)/1.5), rx=Math.round((x+10)+(171-(x+10))*d), ry=Math.round((top+8)+(39-(top+8))*d);
   text(rx,ry-1," ,-.",197,101); text(rx,ry,"(@@ )",204,101); text(rx,ry+1," `-'",197,101);
   text(rx+2,ry+2,"|",71,101); text(rx+1,ry+3,"<|>",71,101);
   if(d===0)text(x+7,ry+1,"(__)-",218,102);
   text(BW+2,44,". ".repeat(36),238,1);
   if(T>5){const h=Math.floor(T*2)%2; text(x-1,27-h,"<3",205);}
-  // caption with an arrow, once the note has finished typing
+  // strelica se pokaze kad helo kitster pokaze poruku
   if(T>11){["^","/|\\","|","|"].forEach((line,r)=>text(x-(line.length>>1),46+r,line,218));
    const tag="ovo je helo kiti btw"; text(x-(tag.length>>1),51,tag,205);}
-  // note box grows open, then the words type in
+  // otvara se porukica i onda ide tekst
   const g=ease((T-6.2)/.8); if(g<=0)return;
   const cxm=174, w=Math.max(2,Math.round(34*g)), left=cxm-(w>>1), tall=g<.6?1:2;
   const note="Sritan Božić ljubavi!";
@@ -188,11 +200,13 @@ function render(t){
   for(let y=25-tall;y<=25+tall;y++){const edge=Math.abs(y-25)===tall;
    text(left,y,edge?"+"+"-".repeat(w-2)+"+":"|",218,102); if(!edge)text(left+w-1,y,"|",218,102);}
  }
+
  ctx.textAlign="left";ctx.textBaseline="top";ctx.font=`${cellH*.83}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
  const palette=["#000000","#800000","#008000","#808000","#000080","#800080","#008080","#c0c0c0","#808080","#ff0000","#00ff00","#ffff00","#0000ff","#ff00ff","#00ffff","#ffffff"];
  function color256(n){const basic={22:"#005f00",28:"#008700",34:"#00af00",35:"#00af5f",52:"#5f0000",54:"#5f0087",55:"#5f00af",93:"#8700ff",99:"#875fff",135:"#af5fff",141:"#af87ff",177:"#d787ff",58:"#5f5f00",71:"#5f875f",77:"#5f8700",88:"#870000",91:"#8700af",94:"#875f00",97:"#875faf",101:"#87875f",114:"#87af00",124:"#af0000",125:"#af005f",130:"#af5f00",134:"#af5f5f",136:"#af5f87",140:"#af87af",144:"#afaf00",160:"#d70000",161:"#d7005f",162:"#d70087",166:"#d75f00",168:"#d75f87",178:"#d78700",183:"#d787ff",187:"#d7af5f",196:"#ff0000",197:"#ff005f",202:"#ff5f00",203:"#ff5f5f",204:"#ff5f87",205:"#ff5faf",208:"#ff8700",211:"#ff87af",214:"#ffaf00",216:"#ffaf87",218:"#ffafd7",220:"#ffd700",223:"#ffd7af",225:"#ffd7ff",226:"#ffff00",229:"#ffffaf",230:"#ffffd7",231:"#ffffff",238:"#44445a",244:"#808080",248:"#a8a8a8",254:"#e4e4e4",255:"#eeeeee"};return basic[n]||palette[n%16];}
  for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){const ch=chars[r][c];if(ch===" ")continue;ctx.fillStyle=color256(colors[r][c]);ctx.fillText(ch==="\x01"?".":ch,(w-cols*cw)/2+(c+(ch==="\x01"?.5:0))*cw,(h-rows*cellH)/2+r*cellH);}}
 }
+
 let start=performance.now(),last=start,acc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;if(acc>=1/FPS){updateHearts(dt);render((now-start)/1000);acc=0;}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
